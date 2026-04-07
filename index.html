@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hot Gadgets</title>
+    <meta
+      name="description"
+      content="Search phones, inspect device details, and browse a curated catalog with vanilla JavaScript."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='50' font-size='48'%3E%F0%9F%93%B1%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Sora:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero__copy">
+          <p class="eyebrow">Vanilla JavaScript Phone Explorer</p>
+          <h1>Hot Gadgets</h1>
+          <p class="hero__text">
+            Search the Phone Hunting API, inspect live phone details, and browse
+            a polished phone gallery from one clean dashboard.
+          </p>
+
+          <div class="hero__actions">
+            <button class="ghost-button" id="loadFeaturedBtn" type="button">
+              Featured Phones
+            </button>
+            <button class="primary-button" id="showAllCatalogBtn" type="button">
+              Show All Phones
+            </button>
+          </div>
+        </div>
+
+        <section class="hero__panel" aria-label="Project overview">
+          <div class="overview-pill">
+            <span class="overview-pill__label">Default view</span>
+            <strong>Featured cards + live details</strong>
+          </div>
+          <div class="overview-pill">
+            <span class="overview-pill__label">Search flow</span>
+            <strong>Matches instantly update the details card</strong>
+          </div>
+          <div class="overview-pill">
+            <span class="overview-pill__label">Browsing mode</span>
+            <strong>Show all phones from a multi-brand catalog</strong>
+          </div>
+        </section>
+      </header>
+
+      <main class="workspace">
+        <section class="controls-card" aria-label="Search and filters">
+          <form id="searchForm" class="search-form">
+            <label class="search-form__field" for="searchInput">
+              <span class="search-form__icon" aria-hidden="true">⌕</span>
+              <input
+                id="searchInput"
+                name="search"
+                type="search"
+                autocomplete="off"
+                placeholder="Search by brand or model, for example iphone, samsung, mate, reno..."
+              />
+            </label>
+            <button class="primary-button" type="submit">Search</button>
+            <button class="ghost-button" id="resetSearchBtn" type="button">
+              Reset
+            </button>
+          </form>
+
+          <div class="toolbar">
+            <div class="toolbar__stats">
+              <article class="stat-pill">
+                <span class="stat-pill__label">Mode</span>
+                <strong id="modeLabel">Loading...</strong>
+              </article>
+              <article class="stat-pill">
+                <span class="stat-pill__label">Showing</span>
+                <strong id="resultsCount">0 phones</strong>
+              </article>
+              <article class="stat-pill">
+                <span class="stat-pill__label">Selected</span>
+                <strong id="selectedPhoneName">Waiting...</strong>
+              </article>
+            </div>
+
+            <div class="chip-row" aria-label="Quick search filters">
+              <button class="chip is-active" type="button" data-query="iphone">
+                Apple
+              </button>
+              <button class="chip" type="button" data-query="samsung">
+                Samsung
+              </button>
+              <button class="chip" type="button" data-query="oppo">
+                Oppo
+              </button>
+              <button class="chip" type="button" data-query="huawei">
+                Huawei
+              </button>
+              <button class="chip" type="button" data-query="mate">
+                Mate
+              </button>
+              <button class="chip" type="button" data-query="reno">
+                Reno
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="content-layout">
+          <section class="results-card">
+            <div class="section-heading">
+              <div>
+                <p class="section-heading__eyebrow" id="resultsEyebrow">
+                  Loading phone catalog
+                </p>
+                <h2 id="resultsTitle">Finding devices...</h2>
+              </div>
+              <p class="section-heading__text" id="resultsText">
+                The first matching phone will load into the details card.
+              </p>
+            </div>
+
+            <div id="phoneGrid" class="phone-grid" aria-live="polite"></div>
+
+            <div class="results-footer">
+              <button
+                class="secondary-button"
+                id="showAllResultsBtn"
+                type="button"
+                hidden
+              >
+                Show All Search Results
+              </button>
+            </div>
+          </section>
+
+          <aside class="details-card" aria-label="Phone details">
+            <div class="details-card__header">
+              <p class="section-heading__eyebrow">Phone details</p>
+              <h2>Selected Device</h2>
+            </div>
+
+            <div id="detailsContent" class="details-content">
+              <div class="details-placeholder">
+                <span class="details-placeholder__icon">📱</span>
+                <h3>Waiting for phone data</h3>
+                <p>
+                  Featured phones will appear here automatically once the app
+                  finishes loading.
+                </p>
+              </div>
+            </div>
+          </aside>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div>
+          <p class="site-footer__title">Hot Gadgets</p>
+          <p class="site-footer__text">
+            Built with HTML, CSS, and JavaScript using the Phone Hunting API.
+          </p>
+        </div>
+        <p class="site-footer__text">Ready for GitHub Pages or Netlify hosting.</p>
+      </footer>
+    </div>
+
+    <noscript>
+      <p class="noscript-message">
+        JavaScript is required to search phones and load live device details.
+      </p>
+    </noscript>
+
+    <script src="script.js"></script>
+  </body>
+</html>
