@@ -22,43 +22,118 @@
   </head>
   <body>
     <div class="page-shell">
+      <div class="store-topbar">
+        <a class="store-brand" href="#">
+          <span class="store-brand__copy">
+            <strong>Hot Gadgets</strong>
+            <small>Phones, wearables, and daily deals</small>
+          </span>
+        </a>
+
+        <nav class="store-nav" aria-label="Primary navigation">
+          <a href="#catalog">Phones</a>
+          <a href="#searchPanel">Shop</a>
+          <a href="#detailsPanel">Specs</a>
+          <a href="#footerPanel">Support</a>
+        </nav>
+
+        <div class="store-account">
+          <span class="store-account__status">Guest Mode</span>
+          <button class="ghost-button store-account__button" type="button">
+            Login
+          </button>
+        </div>
+      </div>
+
       <header class="hero">
         <div class="hero__copy">
-          <p class="eyebrow">Vanilla JavaScript Phone Explorer</p>
-          <h1>Hot Gadgets</h1>
+          <p class="eyebrow">Flagship Phone Store</p>
+          <h1>Hot Gadgets for everyday upgrades and flagship drops.</h1>
           <p class="hero__text">
-            Search the Phone Hunting API, inspect live phone details, and browse
-            a polished phone gallery from one clean dashboard.
+            Browse fresh phone arrivals, compare real specs, and jump from
+            premium launches to practical daily drivers from one polished shop
+            screen.
           </p>
+
+          <div class="hero__promo-row" aria-label="Store benefits">
+            <span class="hero-badge">Free delivery over $299</span>
+            <span class="hero-badge">Trade-in bonus this week</span>
+            <span class="hero-badge">Easy installment checkout</span>
+          </div>
 
           <div class="hero__actions">
             <button class="ghost-button" id="loadFeaturedBtn" type="button">
-              Featured Phones
+              Best Sellers
             </button>
             <button class="primary-button" id="showAllCatalogBtn" type="button">
-              Show All Phones
+              Shop All Phones
             </button>
+          </div>
+
+          <div class="hero__trust" aria-label="Store highlights">
+            <article class="hero-trust__item">
+              <strong>24h</strong>
+              <span>Dispatch on ready stock</span>
+            </article>
+            <article class="hero-trust__item">
+              <strong>5G</strong>
+              <span>Flagship and mid-range picks</span>
+            </article>
+            <article class="hero-trust__item">
+              <strong>1 Yr</strong>
+              <span>Warranty-style support flow</span>
+            </article>
           </div>
         </div>
 
-        <section class="hero__panel" aria-label="Project overview">
-          <div class="overview-pill">
-            <span class="overview-pill__label">Default view</span>
-            <strong>Featured cards + live details</strong>
+        <div class="hero__showcase" aria-label="Storefront showcase">
+          <div class="showcase-badge">
+            Weekend Offer
+            <strong>Save up to 18%</strong>
           </div>
-          <div class="overview-pill">
-            <span class="overview-pill__label">Search flow</span>
-            <strong>Matches instantly update the details card</strong>
+
+          <div class="showcase-stage">
+            <div class="showcase-gallery">
+              <article class="showcase-card showcase-card--primary">
+                <img
+                  src="https://fdn2.gsmarena.com/vv/bigpic/oppo-find-x5-pro.jpg"
+                  alt="Oppo Find X5 Pro"
+                />
+                <div class="showcase-card__overlay">
+                  <span>Pro Camera</span>
+                  <strong>Find X5 Pro</strong>
+                  <small>Sharp OLED and premium finish</small>
+                </div>
+              </article>
+
+              <article class="showcase-card showcase-card--secondary">
+                <img
+                  src="https://fdn2.gsmarena.com/vv/bigpic/oppo-find-x5.jpg"
+                  alt="Oppo Find X5"
+                />
+                <div class="showcase-card__overlay">
+                  <span>Daily Flagship</span>
+                  <strong>Find X5</strong>
+                  <small>Fast charging and clean design</small>
+                </div>
+              </article>
+            </div>
           </div>
-          <div class="overview-pill">
-            <span class="overview-pill__label">Browsing mode</span>
-            <strong>Show all phones from a multi-brand catalog</strong>
+
+          <div class="showcase-panel">
+            <p class="showcase-panel__label">In Store Now</p>
+            <h2>Top picks for camera, battery, and clean design.</h2>
+            <div class="showcase-tags">
+              <span>Fast charging</span>
+              <span>Sharp displays</span>
+              <span>Travel-ready battery</span>
+            </div>
           </div>
-        </section>
+        </div>
       </header>
 
       <main class="workspace">
-        <section class="controls-card" aria-label="Search and filters">
+        <section class="controls-card" id="searchPanel" aria-label="Search and filters">
           <div class="controls-card__top">
             <form id="searchForm" class="search-form">
               <label class="search-form__field" for="searchInput">
@@ -118,7 +193,7 @@
         </section>
 
         <section class="content-layout">
-          <section class="results-card">
+          <section class="results-card" id="catalog">
             <div class="section-heading">
               <div>
                 <p class="section-heading__eyebrow" id="resultsEyebrow">
@@ -145,7 +220,7 @@
             </div>
           </section>
 
-          <aside class="details-card" aria-label="Phone details">
+          <aside class="details-card" id="detailsPanel" aria-label="Phone details">
             <div class="details-card__header">
               <p class="section-heading__eyebrow">Phone details</p>
               <h2>Selected Device</h2>
@@ -165,14 +240,57 @@
         </section>
       </main>
 
-      <footer class="site-footer">
-        <div>
-          <p class="site-footer__title">Hot Gadgets</p>
-          <p class="site-footer__text">
-            Built with HTML, CSS, and JavaScript using the Phone Hunting API.
-          </p>
+      <footer class="site-footer" id="footerPanel">
+        <div class="site-footer__grid">
+          <section class="site-footer__brand">
+            <p class="site-footer__title">Hot Gadgets</p>
+            <p class="site-footer__text">
+              A demo storefront for browsing phone launches, comparing specs,
+              and jumping into the models that fit your budget and style.
+            </p>
+            <div class="site-footer__social">
+              <a href="#">Instagram</a>
+              <a href="#">X</a>
+              <a href="#">YouTube</a>
+            </div>
+          </section>
+
+          <section>
+            <p class="site-footer__heading">Shop</p>
+            <a href="#catalog">New arrivals</a>
+            <a href="#searchPanel">Search phones</a>
+            <a href="#detailsPanel">Phone details</a>
+            <a href="#">Accessories</a>
+          </section>
+
+          <section>
+            <p class="site-footer__heading">Help</p>
+            <a href="#">Order tracking</a>
+            <a href="#">Returns</a>
+            <a href="#">Warranty</a>
+            <a href="#">Payments</a>
+          </section>
+
+          <section>
+            <p class="site-footer__heading">Contact</p>
+            <p class="site-footer__meta">hello@hotgadgets.demo</p>
+            <p class="site-footer__meta">+1 (800) 555-0147</p>
+            <p class="site-footer__meta">Mon - Sat, 9am - 7pm</p>
+            <p class="site-footer__meta">Lagos, London, and online delivery</p>
+          </section>
         </div>
-        <p class="site-footer__text">Ready for GitHub Pages or Netlify hosting.</p>
+
+        <div class="site-footer__bottom">
+          <p class="site-footer__meta">
+            © 2026 Hot Gadgets. Demo storefront built with HTML, CSS, JavaScript,
+            and the Phone Hunting API.
+          </p>
+          <div class="site-footer__legal">
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+            <a href="#">Cookies</a>
+          </div>
+        </div>
       </footer>
     </div>
 

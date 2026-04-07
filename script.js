@@ -190,7 +190,6 @@ function buildPhoneCard(phone) {
     <p class="phone-card__brand">${phone.brand}</p>
     <h3>${phone.phone_name}</h3>
     <p class="phone-card__meta">Tap to open the detailed specs card.</p>
-    <p class="phone-card__slug">Slug: ${phone.slug}</p>
     <span class="phone-card__cta">View details →</span>
   `;
 
@@ -260,7 +259,6 @@ function renderDetails(phone, details) {
           <p class="device-hero__brand">${phone.brand}</p>
           <h3>${phone.phone_name}</h3>
           <p class="device-hero__release">${releaseDate}</p>
-          <p class="device-hero__slug">Model slug: ${details.slug || phone.slug}</p>
         </div>
       </section>
 
