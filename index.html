@@ -59,24 +59,21 @@
 
       <main class="workspace">
         <section class="controls-card" aria-label="Search and filters">
-          <form id="searchForm" class="search-form">
-            <label class="search-form__field" for="searchInput">
-              <span class="search-form__icon" aria-hidden="true">⌕</span>
-              <input
-                id="searchInput"
-                name="search"
-                type="search"
-                autocomplete="off"
-                placeholder="Search by brand or model, for example iphone, samsung, mate, reno..."
-              />
-            </label>
-            <button class="primary-button" type="submit">Search</button>
-            <button class="ghost-button" id="resetSearchBtn" type="button">
-              Reset
-            </button>
-          </form>
+          <div class="controls-card__top">
+            <form id="searchForm" class="search-form">
+              <label class="search-form__field" for="searchInput">
+                <span class="search-form__icon" aria-hidden="true">⌕</span>
+                <input
+                  id="searchInput"
+                  name="search"
+                  type="search"
+                  autocomplete="off"
+                  placeholder="Search by brand or model, for example iphone, samsung, mate, reno..."
+                />
+              </label>
+              <button class="primary-button" type="submit">Search</button>
+            </form>
 
-          <div class="toolbar">
             <div class="toolbar__stats">
               <article class="stat-pill">
                 <span class="stat-pill__label">Mode</span>
@@ -91,9 +88,14 @@
                 <strong id="selectedPhoneName">Waiting...</strong>
               </article>
             </div>
+          </div>
 
+          <div class="toolbar">
             <div class="chip-row" aria-label="Quick search filters">
-              <button class="chip is-active" type="button" data-query="iphone">
+              <button class="chip" type="button" data-mode="all" data-query="">
+                All
+              </button>
+              <button class="chip" type="button" data-query="iphone">
                 Apple
               </button>
               <button class="chip" type="button" data-query="samsung">

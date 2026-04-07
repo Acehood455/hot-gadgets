@@ -18,9 +18,9 @@ const state = {
 };
 
 const elements = {
+  controlsCard: document.querySelector(".controls-card"),
   searchForm: document.getElementById("searchForm"),
   searchInput: document.getElementById("searchInput"),
-  resetSearchBtn: document.getElementById("resetSearchBtn"),
   loadFeaturedBtn: document.getElementById("loadFeaturedBtn"),
   showAllCatalogBtn: document.getElementById("showAllCatalogBtn"),
   showAllResultsBtn: document.getElementById("showAllResultsBtn"),
@@ -34,6 +34,22 @@ const elements = {
   selectedPhoneName: document.getElementById("selectedPhoneName"),
   chips: Array.from(document.querySelectorAll(".chip")),
 };
+
+function syncCondensedControls() {
+  if (!elements.controlsCard) {
+    return;
+  }
+
+  if (window.innerWidth <= 720) {
+    elements.controlsCard.classList.remove("is-condensed");
+    return;
+  }
+
+  const cardTop = elements.controlsCard.getBoundingClientRect().top;
+  const shouldCondense = window.scrollY > 0 && cardTop <= 12;
+
+  elements.controlsCard.classList.toggle("is-condensed", shouldCondense);
+}
 
 function normalizePhone(phone) {
   return {
@@ -333,6 +349,7 @@ async function loadCatalog() {
   state.featured = featuredPhones.length ? featuredPhones : mergedCatalog.slice(0, FEATURED_LIMIT);
   state.results = state.featured;
   state.activeMode = "featured";
+  setActiveChip(null);
 
   renderResults({
     phones: state.featured,
@@ -355,7 +372,7 @@ async function runSearch(query) {
 
   if (!trimmedQuery) {
     state.activeQuery = "";
-    setActiveChip("iphone");
+    setActiveChip(null);
     showFeatured();
     return;
   }
@@ -422,6 +439,7 @@ function showFeatured() {
   state.activeMode = "featured";
   state.results = state.featured;
   state.allResultsVisible = false;
+  setActiveChip(null);
 
   renderResults({
     phones: state.featured,
@@ -446,6 +464,7 @@ async function showAllCatalog() {
   state.activeMode = "all";
   state.results = state.catalog;
   state.allResultsVisible = true;
+  state.activeQuery = "";
   setActiveChip("");
 
   renderResults({
@@ -471,20 +490,13 @@ function attachEvents() {
     runSearch(elements.searchInput.value);
   });
 
-  elements.resetSearchBtn.addEventListener("click", () => {
-    elements.searchInput.value = "";
-    state.activeQuery = "";
-    setActiveChip("iphone");
-    showFeatured();
-  });
-
   elements.loadFeaturedBtn.addEventListener("click", () => {
     elements.searchInput.value = "";
-    setActiveChip("iphone");
     showFeatured();
   });
 
   elements.showAllCatalogBtn.addEventListener("click", () => {
+    elements.searchInput.value = "";
     showAllCatalog();
   });
 
@@ -505,6 +517,12 @@ function attachEvents() {
 
   elements.chips.forEach((chip) => {
     chip.addEventListener("click", () => {
+      if (chip.dataset.mode === "all") {
+        elements.searchInput.value = "";
+        showAllCatalog();
+        return;
+      }
+
       const query = chip.dataset.query || "";
       elements.searchInput.value = query;
       setActiveChip(query);
@@ -515,6 +533,9 @@ function attachEvents() {
 
 async function initializeApp() {
   attachEvents();
+  window.addEventListener("scroll", syncCondensedControls, { passive: true });
+  window.addEventListener("resize", syncCondensedControls);
+  syncCondensedControls();
   renderLoadingDetails("featured phones");
 
   try {
