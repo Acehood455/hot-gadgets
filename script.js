@@ -19,6 +19,8 @@ const state = {
 
 const elements = {
   controlsCard: document.querySelector(".controls-card"),
+  heroPrimaryImage: document.getElementById("heroPrimaryImage"),
+  heroSecondaryImage: document.getElementById("heroSecondaryImage"),
   searchForm: document.getElementById("searchForm"),
   searchInput: document.getElementById("searchInput"),
   loadFeaturedBtn: document.getElementById("loadFeaturedBtn"),
@@ -102,6 +104,21 @@ function buildFeaturedPhones(phoneGroups) {
   }
 
   return featured;
+}
+
+function updateHeroShowcase(phoneGroups) {
+  const samsungPhone = phoneGroups[1]?.[0] || null;
+  const iphonePhone = phoneGroups[0]?.[0] || null;
+
+  if (elements.heroPrimaryImage && samsungPhone?.image) {
+    elements.heroPrimaryImage.src = samsungPhone.image;
+    elements.heroPrimaryImage.alt = samsungPhone.phone_name;
+  }
+
+  if (elements.heroSecondaryImage && iphonePhone?.image) {
+    elements.heroSecondaryImage.src = iphonePhone.image;
+    elements.heroSecondaryImage.alt = iphonePhone.phone_name;
+  }
 }
 
 function formatCount(value, noun) {
@@ -342,6 +359,7 @@ async function loadCatalog() {
   const catalogGroups = await Promise.all(FEATURED_QUERIES.map((query) => fetchPhones(query)));
   const mergedCatalog = dedupePhones(catalogGroups.flat());
   const featuredPhones = buildFeaturedPhones(catalogGroups);
+  updateHeroShowcase(catalogGroups);
 
   state.catalog = mergedCatalog;
   state.featured = featuredPhones.length ? featuredPhones : mergedCatalog.slice(0, FEATURED_LIMIT);
