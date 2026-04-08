@@ -1,7 +1,7 @@
 const API_BASE = "https://openapi.programming-hero.com/api";
 const FEATURED_QUERIES = ["iphone", "samsung", "oppo", "huawei", "mate", "reno"];
 const FEATURED_LIMIT = 8;
-const SEARCH_PREVIEW_LIMIT = 12;
+const ITEMS_PER_PAGE = 6;
 
 const state = {
   catalog: [],
@@ -15,6 +15,8 @@ const state = {
   allResultsVisible: false,
   detailsCache: new Map(),
   selectionToken: 0,
+  currentPage: 1,
+  viewConfig: null,
 };
 
 const elements = {
@@ -25,7 +27,7 @@ const elements = {
   searchInput: document.getElementById("searchInput"),
   loadFeaturedBtn: document.getElementById("loadFeaturedBtn"),
   showAllCatalogBtn: document.getElementById("showAllCatalogBtn"),
-  showAllResultsBtn: document.getElementById("showAllResultsBtn"),
+  pagination: document.getElementById("pagination"),
   phoneGrid: document.getElementById("phoneGrid"),
   detailsContent: document.getElementById("detailsContent"),
   resultsEyebrow: document.getElementById("resultsEyebrow"),
@@ -125,6 +127,80 @@ function formatCount(value, noun) {
   return `${value} ${noun}${value === 1 ? "" : "s"}`;
 }
 
+function getPaginatedItems(items) {
+  const totalPages = Math.max(1, Math.ceil(items.length / ITEMS_PER_PAGE));
+
+  if (state.currentPage > totalPages) {
+    state.currentPage = totalPages;
+  }
+
+  const startIndex = (state.currentPage - 1) * ITEMS_PER_PAGE;
+  return {
+    totalPages,
+    pageItems: items.slice(startIndex, startIndex + ITEMS_PER_PAGE),
+  };
+}
+
+function buildPaginationButton({ label, page, disabled = false, active = false }) {
+  const button = document.createElement("button");
+
+  button.type = "button";
+  button.className = `pagination__button${active ? " is-active" : ""}`;
+  button.textContent = label;
+  button.disabled = disabled;
+
+  if (!disabled) {
+    button.dataset.page = String(page);
+  }
+
+  return button;
+}
+
+function renderPagination(totalItems) {
+  if (!elements.pagination) {
+    return;
+  }
+
+  const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
+
+  if (totalPages <= 1) {
+    elements.pagination.hidden = true;
+    elements.pagination.replaceChildren();
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+
+  fragment.appendChild(
+    buildPaginationButton({
+      label: "Prev",
+      page: state.currentPage - 1,
+      disabled: state.currentPage === 1,
+    })
+  );
+
+  for (let page = 1; page <= totalPages; page += 1) {
+    fragment.appendChild(
+      buildPaginationButton({
+        label: String(page),
+        page,
+        active: page === state.currentPage,
+      })
+    );
+  }
+
+  fragment.appendChild(
+    buildPaginationButton({
+      label: "Next",
+      page: state.currentPage + 1,
+      disabled: state.currentPage === totalPages,
+    })
+  );
+
+  elements.pagination.hidden = false;
+  elements.pagination.replaceChildren(fragment);
+}
+
 function setActiveChip(query) {
   elements.chips.forEach((chip) => {
     chip.classList.toggle("is-active", chip.dataset.query === query);
@@ -217,26 +293,20 @@ function buildPhoneCard(phone) {
   return button;
 }
 
-function renderResults({
-  phones,
-  eyebrow,
-  title,
-  text,
-  mode,
-  allowShowAllSearchResults,
-  totalForMode = phones.length,
-}) {
+function renderResults({ phones, eyebrow, title, text, mode, totalForMode = phones.length }) {
+  const { pageItems } = getPaginatedItems(phones);
+
   elements.resultsEyebrow.textContent = eyebrow;
   elements.resultsTitle.textContent = title;
   elements.resultsText.textContent = text;
   elements.modeLabel.textContent = mode;
   elements.resultsCount.textContent =
-    totalForMode > phones.length
-      ? `${phones.length} of ${totalForMode} phones`
-      : formatCount(phones.length, "phone");
+    totalForMode > pageItems.length
+      ? `${pageItems.length} of ${totalForMode} phones`
+      : formatCount(pageItems.length, "phone");
   elements.phoneGrid.innerHTML = "";
 
-  if (!phones.length) {
+  if (!pageItems.length) {
     elements.phoneGrid.innerHTML = `
       <div class="empty-state">
         <div>
@@ -247,16 +317,26 @@ function renderResults({
     `;
   } else {
     const fragment = document.createDocumentFragment();
-    phones.forEach((phone) => fragment.appendChild(buildPhoneCard(phone)));
+    pageItems.forEach((phone) => fragment.appendChild(buildPhoneCard(phone)));
     elements.phoneGrid.appendChild(fragment);
   }
 
-  const shouldShowAllSearchResults = allowShowAllSearchResults && totalForMode > phones.length;
-  elements.showAllResultsBtn.hidden = !shouldShowAllSearchResults;
+  renderPagination(totalForMode);
+}
 
-  if (shouldShowAllSearchResults) {
-    elements.showAllResultsBtn.textContent = `Show All ${totalForMode} Search Results`;
+function renderCurrentResults() {
+  if (!state.viewConfig) {
+    return;
   }
+
+  renderResults({
+    phones: state.results,
+    eyebrow: state.viewConfig.eyebrow,
+    title: state.viewConfig.title,
+    text: state.viewConfig.text,
+    mode: state.viewConfig.mode,
+    totalForMode: state.results.length,
+  });
 }
 
 function renderDetails(phone, details) {
@@ -365,16 +445,15 @@ async function loadCatalog() {
   state.featured = featuredPhones.length ? featuredPhones : mergedCatalog.slice(0, FEATURED_LIMIT);
   state.results = state.featured;
   state.activeMode = "featured";
-  setActiveChip(null);
-
-  renderResults({
-    phones: state.featured,
+  state.currentPage = 1;
+  state.viewConfig = {
     eyebrow: "Featured collection",
     title: "Popular phones to explore first",
     text: "Click any default card to load the device details. The first featured phone is selected automatically.",
     mode: "Featured",
-    allowShowAllSearchResults: false,
-  });
+  };
+  setActiveChip(null);
+  renderCurrentResults();
 
   if (state.featured[0]) {
     await selectPhone(state.featured[0]);
@@ -406,7 +485,11 @@ async function runSearch(query) {
   elements.resultsText.textContent = "Matching devices will appear below and the first match will open automatically.";
   elements.modeLabel.textContent = "Searching";
   elements.resultsCount.textContent = "Loading...";
-  elements.showAllResultsBtn.hidden = true;
+
+  if (elements.pagination) {
+    elements.pagination.hidden = true;
+    elements.pagination.replaceChildren();
+  }
 
   try {
     const matches = await fetchPhones(trimmedQuery);
@@ -414,21 +497,18 @@ async function runSearch(query) {
     state.activeQuery = trimmedQuery;
     state.activeMode = "search";
     state.results = matches;
+    state.currentPage = 1;
     state.allResultsVisible = false;
-    setActiveChip(trimmedQuery);
-
-    const previewResults = matches.slice(0, SEARCH_PREVIEW_LIMIT);
-    renderResults({
-      phones: previewResults,
+    state.viewConfig = {
       eyebrow: "Search results",
       title: `Results for "${trimmedQuery}"`,
       text: matches.length
         ? "Search automatically selects the first matching phone so the details card stays useful."
         : "No exact matches came back from the API for this search term.",
       mode: "Search",
-      allowShowAllSearchResults: true,
-      totalForMode: matches.length,
-    });
+    };
+    setActiveChip(trimmedQuery);
+    renderCurrentResults();
 
     if (matches[0]) {
       await selectPhone(matches[0]);
@@ -438,14 +518,15 @@ async function runSearch(query) {
       renderEmptyDetails("Search for a different phone brand or model to see live device details.");
     }
   } catch (error) {
-    renderResults({
-      phones: [],
+    state.currentPage = 1;
+    state.results = [];
+    state.viewConfig = {
       eyebrow: "Search unavailable",
       title: "We could not complete the search",
       text: "Please check your connection and try again.",
       mode: "Offline",
-      allowShowAllSearchResults: false,
-    });
+    };
+    renderCurrentResults();
     elements.selectedPhoneName.textContent = "Connection issue";
     renderEmptyDetails("The search endpoint could not be reached right now.");
   }
@@ -454,17 +535,16 @@ async function runSearch(query) {
 function showFeatured() {
   state.activeMode = "featured";
   state.results = state.featured;
+  state.currentPage = 1;
   state.allResultsVisible = false;
-  setActiveChip(null);
-
-  renderResults({
-    phones: state.featured,
+  state.viewConfig = {
     eyebrow: "Featured collection",
     title: "Popular phones to explore first",
     text: "These default cards make it easy to inspect one phone at a time before searching for something specific.",
     mode: "Featured",
-    allowShowAllSearchResults: false,
-  });
+  };
+  setActiveChip(null);
+  renderCurrentResults();
 
   if (state.selectedPhone && state.featured.some((phone) => phone.slug === state.selectedPhone.slug)) {
     updateSelectedCard();
@@ -479,18 +559,17 @@ function showFeatured() {
 async function showAllCatalog() {
   state.activeMode = "all";
   state.results = state.catalog;
+  state.currentPage = 1;
   state.allResultsVisible = true;
   state.activeQuery = "";
-  setActiveChip("");
-
-  renderResults({
-    phones: state.catalog,
+  state.viewConfig = {
     eyebrow: "Complete catalog view",
     title: "All phones loaded for this project",
     text: "This full list is assembled from multiple popular-brand searches so the Show All flow has plenty of phones to browse.",
     mode: "All Phones",
-    allowShowAllSearchResults: false,
-  });
+  };
+  setActiveChip("");
+  renderCurrentResults();
 
   if (!state.selectedPhone && state.catalog[0]) {
     await selectPhone(state.catalog[0]);
@@ -516,21 +595,6 @@ function attachEvents() {
     showAllCatalog();
   });
 
-  elements.showAllResultsBtn.addEventListener("click", () => {
-    state.allResultsVisible = true;
-
-    renderResults({
-      phones: state.results,
-      eyebrow: "Search results",
-      title: `All results for "${state.activeQuery}"`,
-      text: "Every matching result from the current search is visible now. Click any phone card to inspect its details.",
-      mode: "Search",
-      allowShowAllSearchResults: false,
-    });
-
-    updateSelectedCard();
-  });
-
   elements.chips.forEach((chip) => {
     chip.addEventListener("click", () => {
       if (chip.dataset.mode === "all") {
@@ -545,6 +609,24 @@ function attachEvents() {
       runSearch(query);
     });
   });
+
+  elements.pagination?.addEventListener("click", (event) => {
+    const target = event.target.closest("[data-page]");
+
+    if (!target) {
+      return;
+    }
+
+    const nextPage = Number(target.dataset.page);
+
+    if (!nextPage || nextPage === state.currentPage) {
+      return;
+    }
+
+    state.currentPage = nextPage;
+    renderCurrentResults();
+    updateSelectedCard();
+  });
 }
 
 async function initializeApp() {
@@ -557,14 +639,15 @@ async function initializeApp() {
   try {
     await loadCatalog();
   } catch (error) {
-    renderResults({
-      phones: [],
+    state.currentPage = 1;
+    state.results = [];
+    state.viewConfig = {
       eyebrow: "Startup problem",
       title: "The phone catalog could not load",
       text: "The app needs the Phone Hunting API to return the starter catalog.",
       mode: "Offline",
-      allowShowAllSearchResults: false,
-    });
+    };
+    renderCurrentResults();
     elements.selectedPhoneName.textContent = "Connection issue";
     renderEmptyDetails("Refresh the page and try again once your connection is available.");
   }

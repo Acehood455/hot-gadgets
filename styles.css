@@ -679,6 +679,45 @@ button {
   margin-top: 1rem;
 }
 
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.pagination__button {
+  min-width: 2.5rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--text);
+  font-weight: 700;
+  transition:
+    transform 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.pagination__button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: rgba(15, 118, 110, 0.24);
+}
+
+.pagination__button.is-active {
+  color: #ffffff;
+  border-color: transparent;
+  background: linear-gradient(135deg, #0f766e, #19a7a5);
+  box-shadow: 0 12px 20px rgba(15, 118, 110, 0.18);
+}
+
+.pagination__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.46;
+}
+
 .details-card {
   position: sticky;
   top: 5.2rem;
